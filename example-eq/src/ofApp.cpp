@@ -28,7 +28,14 @@ void ofApp::setup() {
 	appWidth = ofGetWidth();
 	appHeight = ofGetHeight();
 
-	ofSoundStreamSetup(0, 1, this, 44100, bufferSize, 4);
+	ofSoundStreamSettings settings;
+	settings.setInListener(this);
+	settings.sampleRate = 44100;
+	settings.numOutputChannels = 0;
+	settings.numInputChannels = 1;
+	settings.bufferSize = bufferSize;
+	settings.numBuffers = 4;
+	soundStream.setup(settings);
 
 	ofBackground(0, 0, 0);
 }
@@ -72,7 +79,9 @@ void ofApp::plot(float* array, int length, float scale, float offset) {
 	glPopMatrix();
 }
 
-void ofApp::audioReceived(float* input, int bufferSize, int nChannels) {
+void ofApp::audioIn(ofSoundBuffer& buffer) {
+	float* input = buffer.getBuffer().data();
+	int bufferSize = buffer.getNumFrames();
 	if (mode == MIC) {
 		// store input in audioInput buffer
 		memcpy(audioInput, input, sizeof(float) * bufferSize);

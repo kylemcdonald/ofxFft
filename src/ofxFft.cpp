@@ -261,7 +261,7 @@ void ofxFft::clearUpdates() {
 	signalNormalized = false;
 }
 
-void ofxFft::setSignal(const vector<float>& signal) {
+void ofxFft::setSignal(const std::vector<float>& signal) {
 	setSignal(&signal[0]);
 }
 

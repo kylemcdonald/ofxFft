@@ -20,7 +20,14 @@ void ofApp::setup() {
 	// [bins] samples per buffer
 	// 4 num buffers (latency)
 	
-	ofSoundStreamSetup(0, 1, this, 44100, bufferSize, 4);
+	ofSoundStreamSettings settings;
+	settings.setInListener(this);
+	settings.sampleRate = 44100;
+	settings.numOutputChannels = 0;
+	settings.numInputChannels = 1;
+	settings.bufferSize = bufferSize;
+	settings.numBuffers = 4;
+	soundStream.setup(settings);
 	
 	ofBackground(0, 0, 0);
 }
@@ -41,7 +48,7 @@ void ofApp::draw() {
 	ofDrawBitmapString(msg, ofGetWidth() - 80, ofGetHeight() - 20);
 }
 
-void ofApp::plot(vector<float>& buffer, float scale, float offset) {
+void ofApp::plot(std::vector<float>& buffer, float scale, float offset) {
 	ofNoFill();
 	int n = buffer.size();
 	ofDrawRectangle(0, 0, n, plotHeight);
@@ -55,7 +62,9 @@ void ofApp::plot(vector<float>& buffer, float scale, float offset) {
 	glPopMatrix();
 }
 
-void ofApp::audioReceived(float* input, int bufferSize, int nChannels) {	
+void ofApp::audioIn(ofSoundBuffer& buffer) {
+	float* input = buffer.getBuffer().data();
+	int bufferSize = buffer.getNumFrames();
 	float maxValue = 0;
 	for(int i = 0; i < bufferSize; i++) {
 		if(abs(input[i]) > maxValue) {
