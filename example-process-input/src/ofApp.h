@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ofApp.h"
+#include "ofMain.h"
 #include "ofxProcessFFT.h"
 
 class ofApp : public ofBaseApp {

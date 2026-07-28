@@ -8,22 +8,23 @@ enum {SINE, MIC, NOISE};
 class ofApp : public ofBaseApp {
 public:
 	void setup();
-	void plot(vector<float>& buffer, float scale, float offset);
-	void audioReceived(float* input, int bufferSize, int nChannels);
+	void plot(std::vector<float>& buffer, float scale, float offset);
+	void audioIn(ofSoundBuffer& buffer);
 	void draw();
 	void keyPressed(int key);
 
 	int plotHeight, bufferSize;
 
 	ofxFft* fft;
-	
+	ofSoundStream soundStream;
+
 	int spectrogramOffset;
 	ofImage spectrogram;
 	int mode;
 	
 	int appWidth, appHeight;
 	
-	ofMutex soundMutex;
-	vector<float> drawBins, middleBins, audioBins;
-	vector<float> drawBuffer, middleBuffer, audioBuffer;
+	std::mutex soundMutex;
+	std::vector<float> drawBins, middleBins, audioBins;
+	std::vector<float> drawBuffer, middleBuffer, audioBuffer;
 };

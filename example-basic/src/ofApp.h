@@ -6,14 +6,15 @@
 class ofApp : public ofBaseApp {
 public:
 	void setup();
-	void plot(vector<float>& buffer, float scale, float offset);
-	void audioReceived(float* input, int bufferSize, int nChannels);
+	void plot(std::vector<float>& buffer, float scale, float offset);
+	void audioIn(ofSoundBuffer& buffer);
 	void draw();
 
 	int plotHeight, bufferSize;
 
 	ofxFft* fft;
-	
-	ofMutex soundMutex;
-	vector<float> drawBins, middleBins, audioBins;
+	ofSoundStream soundStream;
+
+	std::mutex soundMutex;
+	std::vector<float> drawBins, middleBins, audioBins;
 };

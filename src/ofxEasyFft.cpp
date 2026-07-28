@@ -21,9 +21,14 @@ void ofxEasyFft::setup(int bufferSize, fftWindowType windowType, fftImplementati
 	audioBack.resize(bufferSize);
 	audioRaw.resize(bufferSize);
 	
-    stream.getDeviceList();
-    stream.setup(0, 1, audioSampleRate, audioBufferSize, 2);
-    stream.setInput(this);
+    ofSoundStreamSettings settings;
+    settings.setInListener(this);
+    settings.sampleRate = audioSampleRate;
+    settings.numOutputChannels = 0;
+    settings.numInputChannels = 1;
+    settings.bufferSize = audioBufferSize;
+    settings.numBuffers = 2;
+    stream.setup(settings);
 }
 
 void ofxEasyFft::setUseNormalization(bool useNormalization) {
@@ -41,15 +46,17 @@ void ofxEasyFft::update() {
 	normalize(bins);
 }
 
-vector<float>& ofxEasyFft::getAudio() {
+std::vector<float>& ofxEasyFft::getAudio() {
 	return audioFront;
 }
 
-vector<float>& ofxEasyFft::getBins() {
+std::vector<float>& ofxEasyFft::getBins() {
 	return bins;
 }
 
-void ofxEasyFft::audioReceived(float* input, int bufferSize, int nChannels) {
+void ofxEasyFft::audioIn(ofSoundBuffer& buffer) {
+	std::size_t bufferSize = buffer.getNumFrames();
+	const float* input = buffer.getBuffer().data();
 	if(audioRaw.size() > bufferSize) {
 		copy(audioRaw.begin() + bufferSize, audioRaw.end(), audioRaw.begin()); // shift old
 	}
@@ -64,16 +71,18 @@ void ofxEasyFft::audioReceived(float* input, int bufferSize, int nChannels) {
 
 
 
-void ofxEasyFft::normalize(vector<float>& data) {
+void ofxEasyFft::normalize(std::vector<float>& data) {
 	if(useNormalization) {
 		float maxValue = 0;
-		for(int i = 0; i < data.size(); i++) {
+		for(std::size_t i = 0; i < data.size(); i++) {
 			if(abs(data[i]) > maxValue) {
 				maxValue = abs(data[i]);
 			}
 		}
-		for(int i = 0; i < data.size(); i++) {
-			data[i] /= maxValue;
+		if(maxValue > 0) {
+			for(std::size_t i = 0; i < data.size(); i++) {
+				data[i] /= maxValue;
+			}
 		}
 	}
 }

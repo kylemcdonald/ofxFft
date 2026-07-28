@@ -14,19 +14,19 @@ public:
 						 int audioSampleRate = 44100);
 	void setUseNormalization(bool useNormalization);
 	void update();
-	vector<float>& getAudio();
-	vector<float>& getBins();
-	
-	void audioReceived(float* input, int bufferSize, int nChannels);
-	
+	std::vector<float>& getAudio();
+	std::vector<float>& getBins();
+
+	void audioIn(ofSoundBuffer& buffer) override;
+
 	ofxFft* fft;
 	ofSoundStream stream;
 private:
 	bool useNormalization;
-	ofMutex soundMutex;
-	vector<float> audioFront, audioMiddle, audioBack, audioRaw;
-	vector<float> bins;
-	
-	void normalize(vector<float>& data);
+	std::mutex soundMutex;
+	std::vector<float> audioFront, audioMiddle, audioBack, audioRaw;
+	std::vector<float> bins;
+
+	void normalize(std::vector<float>& data);
 
 };

@@ -22,7 +22,7 @@ public:
 		fftImplementation implementation = OF_FFT_BASIC);
 	virtual ~ofxFft();
 
-	void setSignal(const vector<float>& signal);
+	void setSignal(const std::vector<float>& signal);
 	void setSignal(const float* signal);
 	void setCartesian(float* real, float* imag = NULL);
 	void setPolar(float* amplitude, float* phase = NULL);
